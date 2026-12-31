@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>طريق مفتوح</title><link rel="manifest" href="manifest.json">
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script> 
+<title>طريق مفتوح</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="لعبة قيادة سيارات ثلاثية الأبعاد بعالم مفتوح. تختار سيارة وتسوقها بالأزرار أو الكيبورد بين الشوارع والأشجار والبنايات.">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8ecae6;font-family:system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;position:fixed;inset:0}
@@ -28,7 +31,7 @@ button.on{background:#ffb703;color:#14213d}
 #menu{background:linear-gradient(#8ecae6 0 45%,#6a994e 45% 55%,#3d3f46 55%)!important}
 #menu h1{font-size:44px;color:#14213d;margin:0 0 30px}
 #menu button{box-shadow:0 4px 0 #00000055}
-#msg{background:#14213d;border-radius:8px;padding:6px 10px;max-width:300px;text-align:center;font-size:13px}
+#msg{background:#14213d;border-radius:8px;padding:4px 10px;min-height:20px}
 #shop{flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-content:flex-start}
 #shop button{width:calc(50% - 10px)!important;max-width:200px;background:#2b3a5c}
 #shop .wide{width:100%!important;max-width:410px}
@@ -57,6 +60,11 @@ button.on{background:#ffb703;color:#14213d}
 #spd{font-size:24px;bottom:calc(min(15vw,15vh,64px) + 18px + env(safe-area-inset-bottom,0px))}
 @media (orientation:landscape) and (max-height:600px){#cars{gap:2px;padding:4px 0}#cars button{padding:3px 2px}#spd{bottom:10px}}
 </style>
+<script>
+if('serviceWorker' in navigator){
+ addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+}
+</script>
 </head>
 <body>
 <div class="bar" id="cars"></div>
@@ -69,36 +77,14 @@ button.on{background:#ffb703;color:#14213d}
 <input id="code" inputmode="numeric" maxlength="4" placeholder="كود الغرفة" aria-label="كود الغرفة">
 <button id="join">أونلاين: ادخل بالكود</button>
 <button id="gar">الكراج</button>
-<p id="msg"></p></div>
+<p id="msg">إذا الأزرار ما تشتغل، افتح اللعبة بمتصفح Chrome أو Safari</p></div>
 <div id="shop"></div>
 <div class="bar" id="pad">
 <div><button data-k="l" aria-label="يسار">◀</button><button data-k="r" aria-label="يمين">▶</button></div>
 <div><button data-k="n" aria-label="نيترو">🔥</button><button data-k="b" aria-label="بريك ورجوع">▼</button><button data-k="f" aria-label="دوس بانزين">▲</button></div>
 </div>
 <script>addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.textContent='خطأ: '+e.message})</script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, set, onValue, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDqNb3daHk8SBodRMXb4JhzfnvE5NpOo2w",
-  authDomain: "cars-41497.firebaseapp.com",
-  databaseURL: "https://cars-41497-default-rtdb.firebaseio.com",
-  projectId: "cars-41497",
-  storageBucket: "cars-41497.firebasestorage.app",
-  messagingSenderId: "28939228374",
-  appId: "1:28939228374:web:6c0ee79aca00527ac5a577",
-  measurementId: "G-QZL2G7QW9S"
-};
-
-let db = null;
-try {
-  const fbApp = initializeApp(firebaseConfig);
-  db = getDatabase(fbApp);
-} catch (err) {
-  console.error("Firebase init error:", err);
-}
-
+<script>
 const cv=document.createElement('canvas'),g=cv.getContext('2d');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%';document.body.prepend(cv);
 let W,H,F,hor;
 function size(){const r=Math.min(devicePixelRatio||1,1);W=cv.width=innerWidth*r;H=cv.height=innerHeight*r;F=Math.min(W*1.1,H*.9);hor=H*.36}
@@ -147,7 +133,8 @@ function box(X,Z,lx,lz,w,ht,l,y,col,a=0){
  const k=[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]],top=y+ht;
  const O=P(0,0,0);
  k.forEach((p,i)=>{const n=k[(i+1)%4],A=P(...p,y),B=P(...n,y),mx=(A[0]+B[0])/2,mz=(A[2]+B[2])/2;
-  if((mx-O[0])*(cx-mx)+(mz-O[2])*(cz-mz)>0){poly([A,B,P(...n,top),P(...p,top)],col);}});
+  if((mx-O[0])*(cx-mx)+(mz-O[2])*(cz-mz)>0){poly([A,B,P(...n,top),P(...p,top)],col);
+   }});
  poly(k.map(p=>P(...p,top)),col);
 }
 function drawCar(x,z,h,t){
@@ -172,46 +159,69 @@ function scenery(ax,az){
  return list;
 }
 const spd=document.getElementById('spd'),hud=document.getElementById('hud');
-let nitro=100,room=null,unsub=null,myRef=null,sent=0,code='',playing=false,vx=0,vz=0,st=0,drift=0;
-const taken=new Map(),peers=new Map(),myId='p_'+Math.random().toString(36).slice(2,9);
+let nitro=100,room=null,others=[],sent=0,code='',playing=false,vx=0,vz=0,st=0,drift=0;const taken=new Map(),peers=new Map(),myId=Math.random().toString(36).slice(2);
 const $=id=>document.getElementById(id);
 function start(){playing=true;$('menu').style.display='none'}
 
-async function online(c){
- if(!db){$('msg').textContent='تأكد من وجود إنترنت ثم أعد فتح الصفحة';return}
- $('msg').textContent='جاي أتصل بالغرفة '+c+'…';
- try{
-  if(unsub){unsub();unsub=null}
-  if(myRef){try{await remove(myRef)}catch(e){}}
-  peers.clear();
-  code=c;
-  const playersRef=ref(db,'rooms/r'+c+'/players');
-  myRef=ref(db,'rooms/r'+c+'/players/'+myId);
-  const myState={id:myId,x:+x.toFixed(1),z:+z.toFixed(1),h:+h.toFixed(2),t:ti,p:mine(ti).p||0,s:mine(ti).s||0,ne:mine(ti).ne||0,li:mine(ti).li||0};
-  await set(myRef,myState);
-  onDisconnect(myRef).remove();
-  unsub=onValue(playersRef,snap=>{
-   const data=snap.val()||{},seen=new Set();
-   for(const [id,q] of Object.entries(data)){
-    if(!q||id===myId||![q.x,q.z,q.h].every(Number.isFinite)||!TYPES[q.t])continue;
-    seen.add(id);
-    const o=peers.get(id)||{x:q.x,z:q.z,h:q.h};
-    o.q=q;peers.set(id,o);
-   }
-   for(const k of peers.keys())if(!seen.has(k))peers.delete(k);
-  },err=>{
-   $('msg').textContent='خطأ في الاتصال بقاعدة البيانات: '+err.message;
+function updatePeer(q){
+ if(!q||q.id===myId||![q.x,q.z,q.h].every(Number.isFinite)||!TYPES[q.t])return;
+ const o=peers.get(q.id)||{x:q.x,z:q.z,h:q.h};o.q=q;o.seen=performance.now();peers.set(q.id,o);
+}
+function online(c,isHost){
+ if(typeof Peer==='undefined'){$('msg').textContent='تأكد من وجود إنترنت لتحميل الأونلاين';return}
+ $('msg').textContent=isHost?'جاي أسوي الغرفة…':'جاي أتصل بالغرفة…';
+ const hostId='openroad-game-r'+c;
+ const peer=isHost?new Peer(hostId):new Peer();
+ const conns=new Map();
+ const handleConn=conn=>{
+  conn.on('open',()=>{
+   conns.set(conn.peer,conn);
+   if(!isHost){$('msg').textContent='';start()}
   });
-  room=true;
-  $('msg').textContent='';
-  start();
- }catch(e){
+  conn.on('data',data=>{
+   if(!data)return;
+   if(data.type==='state'){
+    updatePeer(data.q);
+    if(isHost){
+     for(const [id,other] of conns){if(id!==conn.peer&&other.open)other.send(data)}
+    }
+   }else if(data.type==='leave'){
+    peers.delete(data.id);
+   }
+  });
+  conn.on('close',()=>{conns.delete(conn.peer);peers.delete(conn.peer)});
+  conn.on('error',()=>{conns.delete(conn.peer);peers.delete(conn.peer)});
+ };
+ peer.on('open',()=>{
+  code=c;
+  room={
+   presence:q=>{
+    const msg={type:'state',q};
+    for(const conn of conns.values()){if(conn.open)conn.send(msg)}
+   },
+   leave:()=>{
+    for(const conn of conns.values()){try{if(conn.open)conn.send({type:'leave',id:myId});conn.close()}catch(e){}}
+    try{peer.destroy()}catch(e){}
+   }
+  };
+  if(isHost){
+   peer.on('connection',handleConn);
+   $('msg').textContent='';start();
+  }else{
+   const conn=peer.connect(hostId,{reliable:false});
+   handleConn(conn);
+  }
+ });
+ peer.on('error',err=>{
+  try{peer.destroy()}catch(e){}
   room=null;
-  $('msg').textContent='تعذر الاتصال. تأكد من الإنترنت أو قواعد Firebase.';
- }
+  if(err&&err.type==='unavailable-id')$('msg').textContent='الكود مستخدم حالياً، جرب رقم ثاني';
+  else if(err&&err.type==='peer-unavailable')$('msg').textContent='ماكو غرفة بهذا الكود';
+  else $('msg').textContent='تعذر الاتصال بالأونلاين، تأكد من الإنترنت والكود';
+ });
 }
 
-$('off').onclick=()=>{room=null;start()};
+$('off').onclick=start;$('msg').textContent='';
 function labels(){[...bar.children].forEach((e,i)=>{e.textContent=save.own.includes(i)?TYPES[i].n:'🔒 '+TYPES[i].n;e.classList.toggle('on',i===ti)})}
 function shop(){
  const el=$('shop'),t=TYPES[pick],has=save.own.includes(pick);if(has){ti=pick;apply()}labels();
@@ -232,16 +242,9 @@ function shop(){
 }
 labels();
 $('gar').onclick=shop;
-$('make').onclick=()=>online(String(Math.floor(1000+Math.random()*9000)));
-$('join').onclick=()=>{const c=$('code').value.trim();/^\d{4}$/.test(c)?online(c):$('msg').textContent='اكتب كود من 4 أرقام بالإنكليزي'};
-$('back').onclick=()=>{
- playing=false;
- if(unsub){unsub();unsub=null}
- if(myRef){try{remove(myRef)}catch(e){}myRef=null}
- room=null;peers.clear();code='';
- $('menu').style.display='flex';
-};
-
+$('make').onclick=()=>online(String(Math.floor(1000+Math.random()*9000)),true);
+$('join').onclick=()=>{const c=$('code').value.trim();/^\d{4}$/.test(c)?online(c,false):$('msg').textContent='اكتب كود من 4 أرقام بالإنكليزي'};
+$('back').onclick=()=>{playing=false;if(room){try{room.leave()}catch(e){}room=null}peers.clear();code='';$('menu').style.display='flex'};
 let last=performance.now();
 function loop(now){
  requestAnimationFrame(loop);
@@ -275,7 +278,7 @@ function loop(now){
   if(Math.abs(p-Math.round(p/R)*R)>8)rect(p,p+4,rz-.2,rz+.2,0,'#ffd60a');
  }
  objs.push({car:type,X:x,Z:z,h});
- for(const o of peers.values()){const q=o.q,k=Math.min(1,10*d);o.x+=(q.x-o.x)*k;o.z+=(q.z-o.z)*k;o.h+=Math.atan2(Math.sin(q.h-o.h),Math.cos(q.h-o.h))*k;objs.push({car:look(q.t,q.p,q.s,q.ne,q.li),X:o.x,Z:o.z,h:o.h})}
+ for(const [id,o] of peers){if(now-(o.seen||now)>4000){peers.delete(id);continue}const q=o.q,k=Math.min(1,10*d);o.x+=(q.x-o.x)*k;o.z+=(q.z-o.z)*k;o.h+=Math.atan2(Math.sin(q.h-o.h),Math.cos(q.h-o.h))*k;objs.push({car:look(q.t,q.p,q.s,q.ne,q.li),X:o.x,Z:o.z,h:o.h})}
  const time=Date.now()/1000;
  for(let k=-1;k<=1;k++)for(const dir of[-1,1])for(const vert of[0,1]){
   const road=(vert?rx:rz)+k*R,me=vert?z:x,phase=dir*time*14+vert*45,first=Math.floor((me-200-phase)/90);
@@ -291,10 +294,7 @@ function loop(now){
    objs.push({coin:1,X,Z});
   }
  }
- if(room&&myRef&&now-sent>80){
-  sent=now;
-  set(myRef,{id:myId,x:+x.toFixed(1),z:+z.toFixed(1),h:+h.toFixed(2),t:ti,p:mine(ti).p||0,s:mine(ti).s||0,ne:mine(ti).ne||0,li:mine(ti).li||0}).catch(()=>{});
- }
+ if(room&&now-sent>100){sent=now;try{room.presence({id:myId,x:+x.toFixed(1),z:+z.toFixed(1),h:+h.toFixed(2),t:ti,p:mine(ti).p,s:mine(ti).s,ne:mine(ti).ne,li:mine(ti).li})}catch(e){}}
  hud.textContent='🪙 '+save.coins+'   🔥 '+Math.round(nitro)+'%'+(room?'   👥 '+(peers.size+1)+'   الكود: '+code:'');
  objs.sort((a,b)=>Math.hypot(b.X-cx,b.Z-cz)-Math.hypot(a.X-cx,a.Z-cz));
  for(const o of objs){
