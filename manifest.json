@@ -1,0 +1,17 @@
+{
+  "name": "طريق مفتوح",
+  "short_name": "طريق مفتوح",
+  "description": "لعبة سيارات أونلاين ثلاثية الأبعاد",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#8ecae6",
+  "theme_color": "#14213d",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3202/3202926.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
