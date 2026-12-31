@@ -1,8 +1,10 @@
 {
   "name": "طريق مفتوح",
-  "short_name": "طريق مفتوح",
-  "description": "لعبة سيارات أونلاين ثلاثية الأبعاد",
-  "start_url": "./",
+  "short_name": "Open Road",
+  "description": "لعبة سيارات أونلاين ثلاثية الأبعاد بعالم مفتوح.",
+  "id": "/open-road/",
+  "start_url": "/open-road/",
+  "scope": "/open-road/",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#8ecae6",
@@ -11,7 +13,8 @@
     {
       "src": "https://cdn-icons-png.flaticon.com/512/3202/3202926.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
